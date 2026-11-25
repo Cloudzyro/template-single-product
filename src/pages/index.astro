@@ -1,0 +1,622 @@
+---
+import Base from "../layouts/Base.astro";
+import Kettle from "../components/Kettle.astro";
+import {
+  checkoutUrls,
+  defaultCheckoutUrl,
+  faq,
+  features,
+  finishes,
+  gallery,
+  inTheBox,
+  product,
+  reviews,
+  reviewsNote,
+  sizes,
+  specs,
+  store,
+} from "../data/product";
+
+const first = finishes[0];
+const size = sizes[0];
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+const url = (f: string, s: string) => checkoutUrls[`${f}-${s}`] ?? defaultCheckoutUrl;
+const vars = (f: (typeof finishes)[number]) => `--k-body:${f.body};--k-shade:${f.shade};--k-light:${f.light}`;
+const prices = sizes.map((s) => s.price);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: product.name,
+  description: product.summary,
+  brand: { "@type": "Brand", name: store.name },
+  offers: {
+    "@type": "AggregateOffer",
+    priceCurrency: "USD",
+    lowPrice: Math.min(...prices),
+    highPrice: Math.max(...prices),
+    availability: "https://schema.org/InStock",
+  },
+};
+---
+
+<Base>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+
+  <section class="product" data-product style={vars(first)}>
+    <div class="wrap product-grid">
+      <div class="gallery">
+        <div class="stage">
+          {
+            gallery.map((g, i) => (
+              <div class="frame" data-frame={i} hidden={i !== 0}>
+                <Kettle view={g.view} label={g.alt} />
+              </div>
+            ))
+          }
+        </div>
+        <div class="thumbs" role="group" aria-label="Product views">
+          {
+            gallery.map((g, i) => (
+              <button type="button" class="thumb" aria-pressed={i === 0 ? "true" : "false"} data-thumb={i} aria-label={`Show: ${g.alt}`}>
+                <Kettle view={g.view} />
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="buy">
+        <h1>{product.name}</h1>
+        <p class="tagline">{product.tagline}</p>
+        <p class="price"><span data-price>{usd(size.price)}</span></p>
+        <p class="summary">{product.summary}</p>
+
+        <fieldset class="opt">
+          <legend>Finish <span class="mono" data-finish-name>{first.name}</span></legend>
+          <div class="swatches">
+            {
+              finishes.map((f, i) => (
+                <label class="swatch" style={`--sw:${f.body}`}>
+                  <input type="radio" name="finish" value={f.id} checked={i === 0} data-name={f.name} data-body={f.body} data-shade={f.shade} data-light={f.light} />
+                  <span class="visually-hidden">{f.name}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="opt">
+          <legend>Size</legend>
+          <div class="sizes">
+            {
+              sizes.map((s, i) => (
+                <label class="size">
+                  <input type="radio" name="size" value={s.id} checked={i === 0} data-price={s.price} data-name={s.name} />
+                  <span class="size-name">{s.name}</span>
+                  <span class="size-note">{s.note}</span>
+                  <span class="mono">{usd(s.price)}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <a class="btn btn-primary buy-btn" href={url(first.id, size.id)} data-buy rel="noopener">Buy now</a>
+        <ul class="notes">
+          <li>{store.shippingNote}</li>
+          <li>{store.returnsNote}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-title">
+    <div class="wrap feat-grid">
+      <div class="section-head">
+        <h2 id="features-title">Made for the slow pour</h2>
+        <p>Pour-over rewards water at the right temperature, poured slowly. That's the whole idea of this kettle.</p>
+      </div>
+      <ol class="features">
+        {
+          features.map((f, i) => (
+            <li>
+              <span class="mono feat-n">0{i + 1}</span>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section id="specs" class="section specs-sec" aria-labelledby="specs-title">
+    <div class="wrap specs-grid">
+      <div>
+        <h2 id="specs-title">Specifications</h2>
+        <h3 class="box-title">In the box</h3>
+        <ul class="box">{inTheBox.map((b) => <li>{b}</li>)}</ul>
+      </div>
+      <table class="specs">
+        <caption class="visually-hidden">Kettle specifications</caption>
+        <tbody>
+          {
+            specs.map(([k, v]) => (
+              <tr>
+                <th scope="row">{k}</th>
+                <td>{v}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="reviews" class="section" aria-labelledby="reviews-title">
+    <div class="wrap">
+      <div class="reviews-head">
+        <h2 id="reviews-title">Reviews</h2>
+        <p class="sample">{reviewsNote}</p>
+      </div>
+      <ul class="reviews">
+        {
+          reviews.map((r) => (
+            <li>
+              <p class="mono rating">{r.rating} out of 5</p>
+              <h3>{r.title}</h3>
+              <p class="review-text">{r.text}</p>
+              <p class="mono">
+                {r.name}, {r.place}. {r.finish}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <div class="section-head">
+        <h2 id="faq-title">Questions</h2>
+        <p>Anything else, email <a href={`mailto:${store.contactEmail}`}>{store.contactEmail}</a>.</p>
+      </div>
+      <div class="faq">
+        {
+          faq.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <div class="sticky" data-sticky aria-hidden="true">
+    <div class="wrap sticky-bar">
+      <div class="sticky-swatch" data-sticky-swatch style={`background:${first.body}`}></div>
+      <div class="sticky-text">
+        <p class="sticky-name">{product.short}</p>
+        <p class="mono" data-sticky-variant>{first.name}, {size.name}</p>
+      </div>
+      <p class="sticky-price" data-sticky-price>{usd(size.price)}</p>
+      <a class="btn btn-primary" href={url(first.id, size.id)} data-buy tabindex="-1">Buy now</a>
+    </div>
+  </div>
+</Base>
+
+<script define:vars={{ checkoutUrls, defaultCheckoutUrl }}>
+  const root = document.querySelector("[data-product]");
+  const finishName = document.querySelector("[data-finish-name]");
+  const price = document.querySelector("[data-price]");
+  const buys = document.querySelectorAll("[data-buy]");
+  const sticky = document.querySelector("[data-sticky]");
+  const stickyVariant = document.querySelector("[data-sticky-variant]");
+  const stickyPrice = document.querySelector("[data-sticky-price]");
+  const stickySwatch = document.querySelector("[data-sticky-swatch]");
+
+  const update = () => {
+    const f = root.querySelector("input[name=finish]:checked");
+    const s = root.querySelector("input[name=size]:checked");
+    const props = { "--k-body": f.dataset.body, "--k-shade": f.dataset.shade, "--k-light": f.dataset.light };
+    Object.entries(props).forEach(([k, v]) => root.style.setProperty(k, v));
+    finishName.textContent = f.dataset.name;
+    const p = `$${Number(s.dataset.price).toLocaleString("en-US")}`;
+    price.textContent = p;
+    stickyPrice.textContent = p;
+    stickyVariant.textContent = `${f.dataset.name}, ${s.dataset.name}`;
+    stickySwatch.style.background = f.dataset.body;
+    const href = checkoutUrls[`${f.value}-${s.value}`] ?? defaultCheckoutUrl;
+    buys.forEach((b) => (b.href = href));
+  };
+  root.addEventListener("change", update);
+
+  // Gallery
+  const frames = root.querySelectorAll("[data-frame]");
+  const thumbs = root.querySelectorAll("[data-thumb]");
+  thumbs.forEach((t) =>
+    t.addEventListener("click", () => {
+      thumbs.forEach((x) => x.setAttribute("aria-pressed", String(x === t)));
+      frames.forEach((fr) => (fr.hidden = fr.dataset.frame !== t.dataset.thumb));
+    }),
+  );
+
+  // The sticky bar shows once the main Buy button scrolls out of view.
+  const mainBuy = root.querySelector(".buy-btn");
+  new IntersectionObserver(([entry]) => {
+    const show = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+    sticky.classList.toggle("is-on", show);
+    sticky.setAttribute("aria-hidden", String(!show));
+    sticky.querySelector("a").tabIndex = show ? 0 : -1;
+  }).observe(mainBuy);
+  update();
+</script>
+
+<style>
+  .product {
+    padding-block: clamp(2rem, 4vw, 3rem) clamp(3rem, 6vw, 5rem);
+  }
+  .product-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+  .stage {
+    aspect-ratio: 1 / 0.86;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #ebe8e2 0%, #e2ded6 78%, #d8d3c9 78.2%, #dcd7ce 100%);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .frame {
+    width: 82%;
+    aspect-ratio: 1;
+  }
+  .frame[hidden] {
+    display: none;
+  }
+  .thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .thumb {
+    aspect-ratio: 1;
+    padding: 10%;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: #e8e5df;
+    cursor: pointer;
+    transition: border-color 160ms var(--ease);
+  }
+  .thumb[aria-pressed="true"] {
+    border-color: var(--text);
+  }
+  .thumb:hover {
+    border-color: var(--line-strong);
+  }
+  .thumb[aria-pressed="true"]:hover {
+    border-color: var(--text);
+  }
+
+  .buy {
+    position: sticky;
+    top: 84px;
+    display: grid;
+    gap: 1rem;
+    padding-top: 0.5rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 3.6vw, 2.75rem);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .tagline {
+    color: var(--text-2);
+    font-size: 1.125rem;
+    margin-top: -0.5rem;
+  }
+  .price {
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .summary {
+    color: var(--text-2);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 1.25rem;
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 0.625rem;
+    font-weight: 500;
+  }
+  legend .mono {
+    margin-left: 0.5rem;
+  }
+  .swatches {
+    display: flex;
+    gap: 12px;
+  }
+  .swatch {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--sw);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.12),
+      inset 0 -6px 10px rgb(0 0 0 / 0.12);
+    cursor: pointer;
+  }
+  .swatch input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .swatch:has(input:checked) {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+  .swatch:has(input:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 5px;
+  }
+  .sizes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .size {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--card);
+    cursor: pointer;
+    transition: border-color 160ms var(--ease);
+  }
+  .size input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .size-name {
+    font-weight: 500;
+  }
+  .size-note {
+    font-size: 0.875rem;
+    color: var(--text-2);
+  }
+  .size:has(input:checked) {
+    border-color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--text);
+  }
+  .size:has(input:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+  .buy-btn {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+  .notes {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--text-2);
+  }
+
+  .feat-grid,
+  .specs-grid,
+  .faq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 3rem;
+    align-items: start;
+  }
+  .features {
+    display: grid;
+    gap: 2rem;
+  }
+  .features li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 0.375rem 1rem;
+    border-top: 1px solid var(--line-strong);
+    padding-top: 1.25rem;
+  }
+  .feat-n {
+    grid-row: 1 / span 2;
+    color: var(--display);
+    padding-top: 2px;
+  }
+  .features p {
+    color: var(--text-2);
+  }
+
+  .specs-sec {
+    background: var(--card);
+  }
+  .box-title {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+  }
+  .box {
+    display: grid;
+    gap: 0.25rem;
+    color: var(--text-2);
+  }
+  .specs {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .specs th,
+  .specs td {
+    text-align: left;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .specs tr:first-child th,
+  .specs tr:first-child td {
+    border-top: 1px solid var(--line-strong);
+  }
+  .specs th {
+    font-weight: 500;
+    width: 34%;
+    padding-right: 1rem;
+  }
+  .specs td {
+    color: var(--text-2);
+  }
+
+  .reviews-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .sample {
+    font-size: 0.875rem;
+    color: var(--text-3);
+    border: 1px dashed var(--line-strong);
+    border-radius: 6px;
+    padding: 0.25rem 0.625rem;
+  }
+  .reviews {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 2rem;
+  }
+  .reviews li {
+    display: grid;
+    gap: 0.625rem;
+    align-content: start;
+    border-top: 1px solid var(--line-strong);
+    padding-top: 1.25rem;
+  }
+  .reviews li:first-child h3 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  .rating {
+    color: var(--display);
+  }
+  .review-text {
+    color: var(--text-2);
+  }
+
+  .faq-grid a {
+    color: var(--text);
+  }
+  .faq details {
+    border-bottom: 1px solid var(--line);
+  }
+  .faq details:first-child {
+    border-top: 1px solid var(--line);
+  }
+  .faq summary {
+    cursor: pointer;
+    padding: 1rem 0;
+    font-weight: 500;
+  }
+  .faq details p {
+    padding-bottom: 1rem;
+    color: var(--text-2);
+  }
+
+  .sticky {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: var(--card);
+    border-top: 1px solid var(--line-strong);
+    box-shadow: 0 -8px 24px rgb(0 0 0 / 0.06);
+    transform: translateY(110%);
+    transition: transform 300ms var(--ease);
+  }
+  .sticky.is-on {
+    transform: none;
+  }
+  .sticky-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 72px;
+  }
+  .sticky-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+    flex: none;
+  }
+  .sticky-text {
+    margin-right: auto;
+    min-width: 0;
+  }
+  .sticky-name {
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .sticky-price {
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .sticky .btn {
+    min-height: 44px;
+  }
+
+  @media (max-width: 900px) {
+    .product-grid,
+    .feat-grid,
+    .specs-grid,
+    .faq-grid {
+      grid-template-columns: 1fr;
+    }
+    .buy {
+      position: static;
+    }
+    .reviews {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 480px) {
+    .sticky-swatch,
+    .sticky-price {
+      display: none;
+    }
+    .specs th {
+      width: 40%;
+    }
+  }
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>

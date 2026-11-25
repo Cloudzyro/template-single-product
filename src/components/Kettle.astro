@@ -1,0 +1,121 @@
+---
+// The kettle, drawn in SVG with shading in its own finish. Colors come from CSS
+// variables (--k-body, --k-shade, --k-light), so changing the finish recolors it live.
+interface Props {
+  view: "side" | "pour" | "dial" | "top";
+  label?: string;
+}
+const { view, label } = Astro.props;
+const uid = `k${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg class="kettle" viewBox="0 0 480 480" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"}>
+  <defs>
+    <linearGradient id={`${uid}-body`} x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" style="stop-color: var(--k-shade)"></stop>
+      <stop offset="0.32" style="stop-color: var(--k-body)"></stop>
+      <stop offset="0.5" style="stop-color: var(--k-light)"></stop>
+      <stop offset="0.66" style="stop-color: var(--k-body)"></stop>
+      <stop offset="1" style="stop-color: var(--k-shade)"></stop>
+    </linearGradient>
+    <linearGradient id={`${uid}-wood`} x1="0" x2="1">
+      <stop offset="0" stop-color="#5a3a24"></stop>
+      <stop offset="0.5" stop-color="#8a5c3b"></stop>
+      <stop offset="1" stop-color="#5a3a24"></stop>
+    </linearGradient>
+    <linearGradient id={`${uid}-base`} x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#3a3b3f"></stop>
+      <stop offset="1" stop-color="#1c1d20"></stop>
+    </linearGradient>
+    <radialGradient id={`${uid}-lid`} cx="0.42" cy="0.38" r="0.7">
+      <stop offset="0" style="stop-color: var(--k-light)"></stop>
+      <stop offset="0.6" style="stop-color: var(--k-body)"></stop>
+      <stop offset="1" style="stop-color: var(--k-shade)"></stop>
+    </radialGradient>
+  </defs>
+
+  {
+    view === "side" && (
+      <g>
+        <ellipse cx="240" cy="418" rx="170" ry="14" fill="#000" opacity="0.12" />
+        <rect x="112" y="372" width="256" height="42" rx="10" fill={`url(#${uid}-base)`} />
+        <rect x="128" y="384" width="34" height="14" rx="3" fill="#0e0f10" />
+        <text x="145" y="395" font-family="Geist Mono Variable, monospace" font-size="10" fill="#e9b872" text-anchor="middle">205°</text>
+        <circle cx="342" cy="393" r="11" fill="#2a2b2e" stroke="#4b4c50" />
+        <path d="M150 372 C146 300 156 236 196 210 L284 210 C324 236 334 300 330 372 Z" fill={`url(#${uid}-body)`} />
+        <path d="M196 210 C214 198 266 198 284 210 Z" style="fill: var(--k-shade)" />
+        <ellipse cx="240" cy="204" rx="40" ry="8" fill={`url(#${uid}-lid)`} />
+        <rect x="232" y="184" width="16" height="18" rx="6" fill={`url(#${uid}-wood)`} />
+        <path d="M158 340 C120 330 96 300 84 250 C78 226 70 196 52 178" fill="none" style="stroke: var(--k-shade)" stroke-width="13" stroke-linecap="round" />
+        <path d="M158 340 C120 330 96 300 84 250 C78 226 70 196 52 178" fill="none" style="stroke: var(--k-body)" stroke-width="9" stroke-linecap="round" />
+        <path d="M48 176 l-12 -6" style="stroke: var(--k-shade)" stroke-width="7" stroke-linecap="round" />
+        <path d="M322 236 C380 236 400 262 396 300 C392 330 370 346 330 346" fill="none" stroke={`url(#${uid}-wood)`} stroke-width="18" stroke-linecap="round" />
+                <path d="M206 360 C200 310 204 262 216 232" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.18" />
+      </g>
+    )
+  }
+
+  {
+    view === "pour" && (
+      <g>
+        <ellipse cx="160" cy="438" rx="110" ry="10" fill="#000" opacity="0.1" />
+        <path d="M91 340 L187 340 L171 392 L107 392 Z" fill="#efe9de" stroke="#d6cdbd" />
+        <path d="M83 334 h112 l-4 8 h-104z" fill="#e4dccd" />
+        <rect x="101" y="392" width="76" height="44" rx="6" fill="#f7f4ee" stroke="#d6cdbd" />
+        <path d="M101 404 h76" stroke="#d6cdbd" />
+        <path d="M139 224 C139 270 139 300 139 338" fill="none" stroke="#9cc3d0" stroke-width="3" opacity="0.85" />
+        <g transform="translate(120 60) scale(0.82) rotate(-28 220 210)">
+          <path d="M150 300 C146 228 156 164 196 138 L284 138 C324 164 334 228 330 300 Z" fill={`url(#${uid}-body)`} />
+          <ellipse cx="240" cy="132" rx="40" ry="8" fill={`url(#${uid}-lid)`} />
+          <rect x="232" y="112" width="16" height="18" rx="6" fill={`url(#${uid}-wood)`} />
+          <path d="M322 164 C380 164 400 190 396 228 C392 258 370 274 330 274" fill="none" stroke={`url(#${uid}-wood)`} stroke-width="18" stroke-linecap="round" />
+          <path d="M158 268 C120 258 96 228 84 178 C78 154 70 124 52 106" fill="none" style="stroke: var(--k-shade)" stroke-width="13" stroke-linecap="round" />
+          <path d="M158 268 C120 258 96 228 84 178 C78 154 70 124 52 106" fill="none" style="stroke: var(--k-body)" stroke-width="9" stroke-linecap="round" />
+        </g>
+      </g>
+    )
+  }
+
+  {
+    view === "dial" && (
+      <g>
+        <rect x="40" y="150" width="400" height="190" rx="28" fill={`url(#${uid}-base)`} />
+        <rect x="80" y="196" width="170" height="96" rx="10" fill="#0d0e10" />
+        <text x="165" y="262" font-family="Geist Mono Variable, monospace" font-size="54" fill="#e9b872" text-anchor="middle">205°</text>
+        <text x="165" y="282" font-family="Geist Mono Variable, monospace" font-size="12" fill="#8a7a62" text-anchor="middle">°F, hold 60 min</text>
+        <circle cx="345" cy="244" r="56" fill="#2a2b2e" stroke="#4b4c50" stroke-width="2" />
+        <circle cx="345" cy="244" r="44" fill="#323337" />
+        <path d="M345 200 v18" stroke="#e9b872" stroke-width="4" stroke-linecap="round" transform="rotate(38 345 244)" />
+        {Array.from({ length: 24 }, (_, i) => (
+          <path d="M345 182 v8" stroke="#6a6b70" stroke-width="2" transform={`rotate(${-135 + i * (270 / 23)} 345 244)`} />
+        ))}
+        <rect x="80" y="304" width="74" height="18" rx="9" fill="#2a2b2e" />
+        <text x="117" y="317" font-family="Geist Variable, sans-serif" font-size="10" fill="#b9b9bd" text-anchor="middle">Hold</text>
+      </g>
+    )
+  }
+
+  {
+    view === "top" && (
+      <g>
+        <circle cx="240" cy="250" r="156" fill="#000" opacity="0.06" />
+        <circle cx="240" cy="240" r="150" fill={`url(#${uid}-lid)`} />
+        <circle cx="240" cy="240" r="104" style="fill: var(--k-shade)" opacity="0.35" />
+        <circle cx="240" cy="240" r="98" fill={`url(#${uid}-lid)`} />
+        <circle cx="240" cy="240" r="22" fill={`url(#${uid}-wood)`} />
+        <path d="M90 240 C60 240 40 236 22 226" fill="none" style="stroke: var(--k-body)" stroke-width="10" stroke-linecap="round" />
+        <path d="M388 210 C440 200 460 280 388 270" fill="none" stroke={`url(#${uid}-wood)`} stroke-width="18" stroke-linecap="round" />
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .kettle {
+    width: 100%;
+    height: 100%;
+  }
+  .kettle :global(*) {
+    transition: fill 240ms var(--ease), stop-color 240ms var(--ease);
+  }
+</style>
