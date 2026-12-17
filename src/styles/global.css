@@ -1,5 +1,5 @@
 /* Colors and fonts live here. Change the tokens to restyle the whole store.
-   The kettle's own colors come from the finishes in src/data/product.ts. */
+   The kettle's own colours come from the finishes in src/data/product.ts. */
 :root {
   --bg: #f3f1ed;
   --card: #fbfaf7;

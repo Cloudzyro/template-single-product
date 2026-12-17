@@ -19,7 +19,7 @@ import {
 
 const first = finishes[0];
 const size = sizes[0];
-const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
 const url = (f: string, s: string) => checkoutUrls[`${f}-${s}`] ?? defaultCheckoutUrl;
 const vars = (f: (typeof finishes)[number]) => `--k-body:${f.body};--k-shade:${f.shade};--k-light:${f.light}`;
 const prices = sizes.map((s) => s.price);
@@ -31,7 +31,7 @@ const jsonLd = {
   brand: { "@type": "Brand", name: store.name },
   offers: {
     "@type": "AggregateOffer",
-    priceCurrency: "USD",
+    priceCurrency: "GBP",
     lowPrice: Math.min(...prices),
     highPrice: Math.max(...prices),
     availability: "https://schema.org/InStock",
@@ -68,7 +68,7 @@ const jsonLd = {
       <div class="buy">
         <h1>{product.name}</h1>
         <p class="tagline">{product.tagline}</p>
-        <p class="price"><span data-price>{usd(size.price)}</span></p>
+        <p class="price"><span data-price>{gbp(size.price)}</span></p>
         <p class="summary">{product.summary}</p>
 
         <fieldset class="opt">
@@ -94,7 +94,7 @@ const jsonLd = {
                   <input type="radio" name="size" value={s.id} checked={i === 0} data-price={s.price} data-name={s.name} />
                   <span class="size-name">{s.name}</span>
                   <span class="size-note">{s.note}</span>
-                  <span class="mono">{usd(s.price)}</span>
+                  <span class="mono">{gbp(s.price)}</span>
                 </label>
               ))
             }
@@ -202,7 +202,7 @@ const jsonLd = {
         <p class="sticky-name">{product.short}</p>
         <p class="mono" data-sticky-variant>{first.name}, {size.name}</p>
       </div>
-      <p class="sticky-price" data-sticky-price>{usd(size.price)}</p>
+      <p class="sticky-price" data-sticky-price>{gbp(size.price)}</p>
       <a class="btn btn-primary" href={url(first.id, size.id)} data-buy tabindex="-1">Buy now</a>
     </div>
   </div>
@@ -224,7 +224,7 @@ const jsonLd = {
     const props = { "--k-body": f.dataset.body, "--k-shade": f.dataset.shade, "--k-light": f.dataset.light };
     Object.entries(props).forEach(([k, v]) => root.style.setProperty(k, v));
     finishName.textContent = f.dataset.name;
-    const p = `$${Number(s.dataset.price).toLocaleString("en-US")}`;
+    const p = `£${Number(s.dataset.price).toLocaleString("en-GB")}`;
     price.textContent = p;
     stickyPrice.textContent = p;
     stickyVariant.textContent = `${f.dataset.name}, ${s.dataset.name}`;

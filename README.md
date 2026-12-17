@@ -8,7 +8,7 @@ A one-product store: a gallery, finishes and sizes that update the price and che
 
 ## What's included
 
-- Product gallery with four views (on its base, pouring, the dial, from above), drawn in SVG and recolored live for the chosen finish
+- Product gallery with four views (on its base, pouring, the dial, from above), drawn in SVG and recoloured live for the chosen finish
 - Finish swatches and size options that update the price, the "Buy now" link and the sticky buy bar
 - A checkout link per finish and size (Stripe, Paddle, Shopify, Lemon Squeezy or any URL), with a default fallback
 - Sticky buy bar that appears once the main button scrolls out of view
@@ -32,7 +32,7 @@ Requires Node 22.23 or newer (`.nvmrc` pins 24).
 
 ## Make it yours
 
-**Content.** Everything lives in [`src/data/product.ts`](./src/data/product.ts): store name and notes, product name and summary, finishes (with the three colors that shade the drawing), sizes and prices, gallery captions, features, specs, what's in the box, reviews and FAQ.
+**Content.** Everything lives in [`src/data/product.ts`](./src/data/product.ts): store name and notes, product name and summary, finishes (with the three colours that shade the drawing), sizes and prices, gallery captions, features, specs, what's in the box, reviews and FAQ.
 
 **Checkout.** Create a payment link for each variant with your provider and put it in `checkoutUrls` under `"<finish>-<size>"` (for example `"sage-1.2"`). Anything missing uses `defaultCheckoutUrl`. No card details touch this site.
 
@@ -40,7 +40,7 @@ Requires Node 22.23 or newer (`.nvmrc` pins 24).
 
 **Site address.** Set `SITE_URL` (or edit the fallback in `astro.config.mjs`) so the sitemap, `robots.txt` and social previews use your domain.
 
-**Colors and fonts.** Tokens are at the top of [`src/styles/global.css`](./src/styles/global.css); `--display` is the amber used for temperatures and numbers. Fonts are Geist and Geist Mono from Fontsource; change the imports in `src/layouts/Base.astro`.
+**Colours and fonts.** Tokens are at the top of [`src/styles/global.css`](./src/styles/global.css); `--display` is the amber used for temperatures and numbers. Fonts are Geist and Geist Mono from Fontsource; change the imports in `src/layouts/Base.astro`.
 
 **Images.** The kettle is drawn in `src/components/Kettle.astro`. To use photos instead, put them in `public/` and replace the `<Kettle />` frames in `src/pages/index.astro` with `<img>` tags (with alt text), one per finish if you like. Replace `public/og.png` (1200x630) with your own social preview.
 

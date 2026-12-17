@@ -16,7 +16,7 @@ Light slop on the first build. Signs found and fixed:
 
 - Product: a store page for one electric gooseneck kettle in three finishes and two sizes, for people who make pour-over at home
 - Character: quiet, precise, warm
-- World: a kitchen counter in morning light; enamel steel, oiled walnut, an amber temperature display
+- World: a kitchen worktop in morning light; enamel steel, oiled walnut, an amber temperature display
 - Moments: the kettle itself, shaded in its finish and recolored live when you choose one, and the dial view at 205°
 - Signature: the display's amber, used only for temperatures, feature numbers and ratings
 
@@ -29,3 +29,5 @@ Light slop on the first build. Signs found and fixed:
 
 screenshot-2: Sage finish, 1.2 L selected, showing the pouring view
 screenshot-3: Specifications, with the sticky buy bar in Stone
+
+UK rewrite (17 December 2026): pounds, Celsius dial (40 to 100°C), 230 V UK plug, free UK delivery, two-year guarantee, reviews from Leeds, Cardiff and Leicester.
